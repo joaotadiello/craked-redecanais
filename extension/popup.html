@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Extractor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">{ }</span>
+        <h1>Bloqueador de Anúncios</h1>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="toggle-section">
+        <span class="toggle-label">Extensão</span>
+        <label class="toggle">
+          <input type="checkbox" id="toggleSwitch">
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-status" id="toggleStatus">OFF</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- <div class="btn-group">
+        <button class="btn-download" id="btnDownload">
+          <span class="btn-icon">↓</span>
+          Baixar HTML
+        </button>
+
+        <button class="btn-icon-download" id="btnIcon">
+          <span class="btn-icon">🖼</span>
+          Baixar Ícone
+        </button>
+      </div> -->
+
+      <!-- <p class="hint" id="hint">Extraia o HTML ou ícone desta página</p> -->
+    </main>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
