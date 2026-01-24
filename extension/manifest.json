@@ -34,7 +34,18 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": [
+        "content/state.js",
+        "content/styles.js",
+        "content/template.js",
+        "content/logs.js",
+        "content/inspector.js",
+        "content/debug-panel.js",
+        "content/modal-blocker.js",
+        "content/message-handler.js",
+        "content/video-player.js",
+        "content/init.js"
+      ],
       "run_at": "document_end"
     }
   ]

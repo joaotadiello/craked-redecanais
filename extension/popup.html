@@ -16,57 +16,80 @@
     </header>
 
     <main class="content">
-      <div class="toggle-section">
-        <span class="toggle-label">Extensão</span>
-        <label class="toggle">
-          <input type="checkbox" id="toggleSwitch">
-          <span class="slider"></span>
-        </label>
-        <span class="toggle-status" id="toggleStatus">OFF</span>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="toggle-section">
-        <span class="toggle-label">Debug Mode</span>
-        <label class="toggle">
-          <input type="checkbox" id="debugToggle">
-          <span class="slider debug-slider"></span>
-        </label>
-        <span class="toggle-status" id="debugStatus">OFF</span>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="urls-section">
-        <div class="urls-header">
-          <span class="urls-title">URLs Permitidas</span>
-          <span class="urls-hint">Domínio ou *padrão*</span>
-        </div>
-        
-        <div class="urls-input-group">
-          <input type="text" id="urlInput" class="url-input" placeholder="ex: redecanais.la ou *redecanais*">
-          <button id="addUrlBtn" class="btn-add">+</button>
+      <div class="column-left">
+        <div class="toggle-section">
+          <span class="toggle-label">Extensão</span>
+          <label class="toggle">
+            <input type="checkbox" id="toggleSwitch">
+            <span class="slider"></span>
+          </label>
+          <span class="toggle-status" id="toggleStatus">OFF</span>
         </div>
 
-        <div class="urls-list" id="urlsList">
-          <!-- URLs serão inseridas aqui via JS -->
+        <div class="toggle-section">
+          <span class="toggle-label">Debug Mode</span>
+          <label class="toggle">
+            <input type="checkbox" id="debugToggle">
+            <span class="slider debug-slider"></span>
+          </label>
+          <span class="toggle-status" id="debugStatus">OFF</span>
+        </div>
+
+        <div class="toggle-section">
+          <span class="toggle-label">Bloquear Novas Abas</span>
+          <label class="toggle">
+            <input type="checkbox" id="blockTabsToggle">
+            <span class="slider block-slider"></span>
+          </label>
+          <span class="toggle-status" id="blockTabsStatus">OFF</span>
+        </div>
+
+        <div class="toggle-section">
+          <span class="toggle-label">Auto-Play Próximo</span>
+          <label class="toggle">
+            <input type="checkbox" id="autoPlayToggle">
+            <span class="slider autoplay-slider"></span>
+          </label>
+          <span class="toggle-status" id="autoPlayStatus">OFF</span>
+        </div>
+
+        <div class="urls-section">
+          <div class="urls-header">
+            <span class="urls-title">URLs Permitidas</span>
+            <span class="urls-hint">Domínio ou *padrão*</span>
+          </div>
+          
+          <div class="urls-input-group">
+            <input type="text" id="urlInput" class="url-input" placeholder="ex: redecanais.la ou *redecanais*">
+            <button id="addUrlBtn" class="btn-add">+</button>
+          </div>
+
+          <div class="urls-list" id="urlsList">
+            <!-- URLs serão inseridas aqui via JS -->
+          </div>
         </div>
       </div>
 
-      <!-- <div class="btn-group">
-        <button class="btn-download" id="btnDownload">
-          <span class="btn-icon">↓</span>
-          Baixar HTML
-        </button>
+      <div class="column-right">
+        <div class="series-section">
+          <div class="series-header">
+            <span class="series-title">Play Série</span>
+            <button id="captureEpisodesBtn" class="btn-capture">Capturar</button>
+          </div>
 
-        <button class="btn-icon-download" id="btnIcon">
-          <span class="btn-icon">🖼</span>
-          Baixar Ícone
-        </button>
-      </div> -->
+          <div class="series-selector">
+            <select id="seriesSelect" class="series-select">
+              <option value="">-- Selecione uma série --</option>
+            </select>
+            <button id="saveSeriesBtn" class="btn-save-series" title="Salvar série atual">💾</button>
+            <button id="deleteSeriesBtn" class="btn-delete-series" title="Remover série selecionada">🗑</button>
+          </div>
 
-      <!-- <p class="hint" id="hint">Extraia o HTML ou ícone desta página</p> -->
+          <div class="episodes-list" id="episodesList">
+            <div class="episodes-empty">Capture episódios de uma página ou selecione uma série salva.</div>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
