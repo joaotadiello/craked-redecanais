@@ -27,6 +27,33 @@
 
       <div class="divider"></div>
 
+      <div class="toggle-section">
+        <span class="toggle-label">Debug Mode</span>
+        <label class="toggle">
+          <input type="checkbox" id="debugToggle">
+          <span class="slider debug-slider"></span>
+        </label>
+        <span class="toggle-status" id="debugStatus">OFF</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="urls-section">
+        <div class="urls-header">
+          <span class="urls-title">URLs Permitidas</span>
+          <span class="urls-hint">Domínio ou *padrão*</span>
+        </div>
+        
+        <div class="urls-input-group">
+          <input type="text" id="urlInput" class="url-input" placeholder="ex: redecanais.la ou *redecanais*">
+          <button id="addUrlBtn" class="btn-add">+</button>
+        </div>
+
+        <div class="urls-list" id="urlsList">
+          <!-- URLs serão inseridas aqui via JS -->
+        </div>
+      </div>
+
       <!-- <div class="btn-group">
         <button class="btn-download" id="btnDownload">
           <span class="btn-icon">↓</span>
