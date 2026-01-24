@@ -5,23 +5,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 	const debugStatus = document.getElementById('debugStatus');
 	const blockTabsToggle = document.getElementById('blockTabsToggle');
 	const blockTabsStatus = document.getElementById('blockTabsStatus');
-	const autoPlayToggle = document.getElementById('autoPlayToggle');
-	const autoPlayStatus = document.getElementById('autoPlayStatus');
 	const urlInput = document.getElementById('urlInput');
 	const addUrlBtn = document.getElementById('addUrlBtn');
 	const urlsList = document.getElementById('urlsList');
 	const captureEpisodesBtn = document.getElementById('captureEpisodesBtn');
 	const episodesList = document.getElementById('episodesList');
 
-	// Variável para armazenar o título da série atual sendo exibida
-	let currentSeriesTitle = null;
 
 	// Carrega estados salvos
-	const { isEnabled, debugEnabled, blockNewTabs, autoPlayEnabled, allowedUrls } = await chrome.storage.local.get([
+	const { isEnabled, debugEnabled, blockNewTabs, allowedUrls } = await chrome.storage.local.get([
 		'isEnabled', 
 		'debugEnabled',
 		'blockNewTabs',
-		'autoPlayEnabled',
 		'allowedUrls'
 	]);
 	
@@ -33,9 +28,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 	blockTabsToggle.checked = blockNewTabs || false;
 	updateToggleUI(blockTabsStatus, blockNewTabs || false, 'block');
-
-	autoPlayToggle.checked = autoPlayEnabled || false;
-	updateToggleUI(autoPlayStatus, autoPlayEnabled || false, 'autoplay');
 
 	// Renderiza URLs salvas
 	renderUrlsList(allowedUrls || []);
@@ -59,13 +51,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 		const enabled = blockTabsToggle.checked;
 		await chrome.storage.local.set({ blockNewTabs: enabled });
 		updateToggleUI(blockTabsStatus, enabled, 'block');
-	});
-
-	// Toggle do auto-play
-	autoPlayToggle.addEventListener('change', async () => {
-		const enabled = autoPlayToggle.checked;
-		await chrome.storage.local.set({ autoPlayEnabled: enabled });
-		updateToggleUI(autoPlayStatus, enabled, 'autoplay');
 	});
 
 	// Adicionar URL
@@ -130,8 +115,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 			element.classList.toggle('debug-active', enabled);
 		} else if (type === 'block') {
 			element.classList.toggle('block-active', enabled);
-		} else if (type === 'autoplay') {
-			element.classList.toggle('autoplay-active', enabled);
 		}
 	}
 
@@ -180,7 +163,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 		const selectedIndex = seriesSelect.value;
 		
 		if (selectedIndex === '') {
-			currentSeriesTitle = null;
 			episodesList.innerHTML = '<div class="episodes-empty">Capture episódios de uma página ou selecione uma série salva.</div>';
 			updateDeleteButtonState();
 			return;
@@ -191,7 +173,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 		
 		if (series) {
 			currentCapture = null; // Limpa captura atual pois estamos carregando uma salva
-			currentSeriesTitle = series.title;
 			renderEpisodesList(series.episodes, series.title);
 		}
 		
@@ -202,7 +183,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 		const { cachedEpisodes } = await chrome.storage.local.get('cachedEpisodes');
 		if (cachedEpisodes && cachedEpisodes.episodes && cachedEpisodes.episodes.length > 0) {
 			currentCapture = cachedEpisodes;
-			currentSeriesTitle = cachedEpisodes.pageTitle;
 			renderEpisodesList(cachedEpisodes.episodes, cachedEpisodes.pageTitle);
 			updateSaveButtonState();
 		}
@@ -230,7 +210,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 			if (episodes.length === 0) {
 				currentCapture = null;
-				currentSeriesTitle = null;
 				episodesList.innerHTML = '<div class="episodes-empty">Nenhum episódio encontrado nesta página.</div>';
 			} else {
 				const pageTitle = tab.title || 'Série';
@@ -242,7 +221,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 					pageUrl: tab.url,
 					cachedAt: Date.now()
 				};
-				currentSeriesTitle = cleanTitle;
 
 				await chrome.storage.local.set({ cachedEpisodes: currentCapture });
 				renderEpisodesList(episodes, cleanTitle);
@@ -428,7 +406,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 		
 		if (cleanTitle) {
 			headerHtml = `<div class="episodes-header-title">${cleanTitle}</div>`;
-			currentSeriesTitle = cleanTitle;
 		}
 
 		const html = episodes.map(ep => {
@@ -461,25 +438,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 		});
 	}
 
-	// Salva o episódio atual e abre a URL
-	async function watchEpisode(episodeData) {
-		const { autoPlayEnabled } = await chrome.storage.local.get('autoPlayEnabled');
-		
-		// Salva informação do episódio atual para o auto-play
-		if (autoPlayEnabled && currentSeriesTitle) {
-			await chrome.storage.local.set({
-				currentWatching: {
-					seriesTitle: currentSeriesTitle,
-					episodeNumber: episodeData.number,
-					episodeName: episodeData.name,
-					episodeUrl: episodeData.url,
-					isDubbed: episodeData.dubbed === 'true',
-					startedAt: Date.now()
-				}
-			});
-		}
-
-		// Abre a URL em nova aba
+	// Abre o episódio em nova aba
+	function watchEpisode(episodeData) {
 		window.open(episodeData.url, '_blank');
 	}
 });

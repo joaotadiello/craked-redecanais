@@ -43,7 +43,6 @@
         "content/debug-panel.js",
         "content/modal-blocker.js",
         "content/message-handler.js",
-        "content/video-player.js",
         "content/init.js"
       ],
       "run_at": "document_end"

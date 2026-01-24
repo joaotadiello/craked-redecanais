@@ -169,18 +169,6 @@ input:checked + .block-slider {
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
 }
 
-.toggle-status.autoplay-active {
-  color: #8b5cf6;
-}
-
-.autoplay-slider {
-  background: #3f3f46;
-}
-
-input:checked + .autoplay-slider {
-  background: #8b5cf6;
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
-}
 
 .divider {
   height: 1px;
