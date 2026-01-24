@@ -7,6 +7,7 @@
   let observer = null;
   let debugPanel = null;
   let debugLogs = [];
+  let currentFilter = 'all';
 
   // ========== DEBUG PANEL ==========
   
@@ -22,6 +23,12 @@
           <button class="ext-debug-btn ext-debug-clear" title="Limpar logs">🗑</button>
           <button class="ext-debug-btn ext-debug-minimize" title="Minimizar">−</button>
         </div>
+      </div>
+      <div class="ext-debug-tabs">
+        <button class="ext-debug-tab active" data-tab="all">Todos</button>
+        <button class="ext-debug-tab" data-tab="tabs">Abas</button>
+        <button class="ext-debug-tab" data-tab="requests">Requests</button>
+        <button class="ext-debug-tab" data-tab="responses">Responses</button>
       </div>
       <div class="ext-debug-content">
         <div class="ext-debug-logs"></div>
@@ -114,6 +121,18 @@
       .ext-debug-log.content {
         border-left-color: #06d6a0;
       }
+      .ext-debug-log.request {
+        border-left-color: #60a5fa;
+      }
+      .ext-debug-log.request-headers {
+        border-left-color: #818cf8;
+      }
+      .ext-debug-log.response {
+        border-left-color: #34d399;
+      }
+      .ext-debug-log.request-error {
+        border-left-color: #ef4444;
+      }
       .ext-debug-log-time {
         color: #71717a;
         font-size: 10px;
@@ -135,6 +154,95 @@
       .ext-debug-log-type.content {
         background: #06d6a0;
         color: #1a1a2e;
+      }
+      .ext-debug-log-type.request {
+        background: #60a5fa;
+        color: #1a1a2e;
+      }
+      .ext-debug-log-type.request-headers {
+        background: #818cf8;
+        color: #1a1a2e;
+      }
+      .ext-debug-log-type.response {
+        background: #34d399;
+        color: #1a1a2e;
+      }
+      .ext-debug-log-type.request-error {
+        background: #ef4444;
+        color: #fff;
+      }
+      .ext-debug-tabs {
+        display: flex;
+        background: rgba(0,0,0,0.3);
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+      .ext-debug-tab {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 10px;
+        font-weight: 600;
+        background: transparent;
+        border: none;
+        color: #71717a;
+        cursor: pointer;
+        transition: all 0.2s;
+        border-bottom: 2px solid transparent;
+      }
+      .ext-debug-tab:hover {
+        color: #a1a1aa;
+        background: rgba(255,255,255,0.05);
+      }
+      .ext-debug-tab.active {
+        color: #06d6a0;
+        border-bottom-color: #06d6a0;
+      }
+      .ext-debug-expandable {
+        margin-top: 6px;
+      }
+      .ext-debug-expand-btn {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        padding: 6px 8px;
+        font-size: 10px;
+        font-weight: 600;
+        background: rgba(0,0,0,0.2);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 4px;
+        color: #a1a1aa;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .ext-debug-expand-btn:hover {
+        background: rgba(0,0,0,0.3);
+        color: #e4e4e7;
+      }
+      .ext-debug-expand-btn .arrow {
+        transition: transform 0.2s;
+      }
+      .ext-debug-expand-btn.expanded .arrow {
+        transform: rotate(90deg);
+      }
+      .ext-debug-expand-content {
+        display: none;
+        margin-top: 6px;
+        padding: 8px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 4px;
+        font-family: 'Fira Code', monospace;
+        font-size: 10px;
+        color: #a1a1aa;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      .ext-debug-expand-content.show {
+        display: block;
+      }
+      .ext-debug-expand-content pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-all;
       }
       .ext-debug-log-message {
         color: #e4e4e7;
@@ -190,6 +298,16 @@
     minimizeBtn.addEventListener('click', () => {
       debugPanel.classList.toggle('minimized');
       minimizeBtn.textContent = debugPanel.classList.contains('minimized') ? '+' : '−';
+    });
+
+    // Tab switching
+    debugPanel.querySelectorAll('.ext-debug-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        debugPanel.querySelectorAll('.ext-debug-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.tab;
+        renderDebugLogs();
+      });
     });
 
     // Drag functionality
@@ -248,27 +366,134 @@
     renderDebugLogs();
   }
 
+  function getFilteredLogs() {
+    if (currentFilter === 'all') return debugLogs;
+    if (currentFilter === 'tabs') return debugLogs.filter(l => l.type === 'tab' || l.type === 'content');
+    if (currentFilter === 'requests') return debugLogs.filter(l => l.type === 'request' || l.type === 'request-headers' || l.type === 'request-error');
+    if (currentFilter === 'responses') return debugLogs.filter(l => l.type === 'response');
+    return debugLogs;
+  }
+
+  function renderExpandableData(data, index) {
+    if (!data) return '';
+    
+    const sections = [];
+    
+    // URL
+    if (data.url) {
+      sections.push(`
+        <div class="ext-debug-expandable">
+          <button class="ext-debug-expand-btn" data-target="url-${index}">
+            <span class="arrow">▶</span> URL
+          </button>
+          <div class="ext-debug-expand-content" id="url-${index}">
+            <pre>${data.url}</pre>
+          </div>
+        </div>
+      `);
+    }
+    
+    // Request Headers
+    if (data.requestHeaders) {
+      sections.push(`
+        <div class="ext-debug-expandable">
+          <button class="ext-debug-expand-btn" data-target="reqheaders-${index}">
+            <span class="arrow">▶</span> Request Headers (${data.requestHeaders.length})
+          </button>
+          <div class="ext-debug-expand-content" id="reqheaders-${index}">
+            <pre>${data.requestHeaders.map(h => `${h.name}: ${h.value}`).join('\n')}</pre>
+          </div>
+        </div>
+      `);
+    }
+    
+    // Response Headers
+    if (data.responseHeaders) {
+      sections.push(`
+        <div class="ext-debug-expandable">
+          <button class="ext-debug-expand-btn" data-target="resheaders-${index}">
+            <span class="arrow">▶</span> Response Headers (${data.responseHeaders.length})
+          </button>
+          <div class="ext-debug-expand-content" id="resheaders-${index}">
+            <pre>${data.responseHeaders.map(h => `${h.name}: ${h.value}`).join('\n')}</pre>
+          </div>
+        </div>
+      `);
+    }
+    
+    // Status
+    if (data.statusCode) {
+      sections.push(`
+        <div class="ext-debug-log-data">Status: ${data.statusCode} ${data.statusLine || ''}</div>
+      `);
+    }
+    
+    // Error
+    if (data.error) {
+      sections.push(`
+        <div class="ext-debug-log-data" style="color: #ef4444;">Error: ${data.error}</div>
+      `);
+    }
+    
+    // Other data (for non-request logs)
+    if (sections.length === 0 && data) {
+      const filtered = { ...data };
+      delete filtered.requestHeaders;
+      delete filtered.responseHeaders;
+      if (Object.keys(filtered).length > 0) {
+        sections.push(`
+          <div class="ext-debug-expandable">
+            <button class="ext-debug-expand-btn" data-target="data-${index}">
+              <span class="arrow">▶</span> Dados
+            </button>
+            <div class="ext-debug-expand-content" id="data-${index}">
+              <pre>${JSON.stringify(filtered, null, 2)}</pre>
+            </div>
+          </div>
+        `);
+      }
+    }
+    
+    return sections.join('');
+  }
+
   function renderDebugLogs() {
     if (!debugPanel) return;
     
     const logsContainer = debugPanel.querySelector('.ext-debug-logs');
+    const filteredLogs = getFilteredLogs();
     
-    if (debugLogs.length === 0) {
+    if (filteredLogs.length === 0) {
       logsContainer.innerHTML = '<div class="ext-debug-empty">Nenhum log ainda...</div>';
       return;
     }
 
-    logsContainer.innerHTML = debugLogs.map((log, index) => `
-      <div class="ext-debug-log ${log.type}">
-        <div class="ext-debug-log-time">${new Date(log.timestamp).toLocaleTimeString()}</div>
-        <span class="ext-debug-log-type ${log.type}">${log.type}</span>
-        <span class="ext-debug-log-message">${log.message}</span>
-        ${log.data ? `<div class="ext-debug-log-data">${JSON.stringify(log.data, null, 2)}</div>` : ''}
-        <div class="ext-debug-log-actions">
-          <button class="ext-debug-copy-btn" data-index="${index}">📋 Copiar</button>
+    logsContainer.innerHTML = filteredLogs.map((log, index) => {
+      const globalIndex = debugLogs.indexOf(log);
+      return `
+        <div class="ext-debug-log ${log.type}">
+          <div class="ext-debug-log-time">${new Date(log.timestamp).toLocaleTimeString()}</div>
+          <span class="ext-debug-log-type ${log.type}">${log.type}</span>
+          <span class="ext-debug-log-message">${log.message}</span>
+          ${renderExpandableData(log.data, index)}
+          <div class="ext-debug-log-actions">
+            <button class="ext-debug-copy-btn" data-index="${globalIndex}">📋 Copiar</button>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
+
+    // Event listeners para expandir
+    logsContainer.querySelectorAll('.ext-debug-expand-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        const content = document.getElementById(targetId);
+        if (content) {
+          content.classList.toggle('show');
+          btn.classList.toggle('expanded');
+        }
+      });
+    });
 
     // Event listeners para copiar
     logsContainer.querySelectorAll('.ext-debug-copy-btn').forEach(btn => {
